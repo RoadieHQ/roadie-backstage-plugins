@@ -34,8 +34,12 @@ export const scaffolderBackendModuleHttpRequest = createBackendModule({
         discovery: coreServices.discovery,
         auth: coreServices.auth,
         config: coreServices.rootConfig,
+        logger: coreServices.logger,
       },
-      async init({ scaffolder, discovery, auth, config }) {
+      async init({ scaffolder, discovery, auth, config, logger }) {
+        logger.warn(
+          '@roadiehq/scaffolder-backend-module-http-request is deprecated. Please migrate to @backstage-community/plugin-scaffolder-backend-module-http-request.',
+        );
         scaffolder.addActions(
           backendModuleHttp.createHttpBackstageAction({
             discovery,
