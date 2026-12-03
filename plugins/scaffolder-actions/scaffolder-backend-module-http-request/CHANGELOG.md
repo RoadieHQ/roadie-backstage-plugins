@@ -1,5 +1,11 @@
 # @roadiehq/scaffolder-backend-module-http-request
 
+## 5.9.1
+
+### Patch Changes
+
+- 2bcd94e: Deprecate this package in favor of `@backstage-community/plugin-scaffolder-backend-module-http-request`. See the README for migration instructions.
+
 ## 5.9.0
 
 ### Minor Changes
