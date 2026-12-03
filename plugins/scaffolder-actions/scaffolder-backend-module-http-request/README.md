@@ -1,4 +1,33 @@
-# scaffolder-backend-module-http-request
+# ⚠️ Deprecated: scaffolder-backend-module-http-request
+
+> **This package is deprecated in favor of the Backstage Community plugin: [`@backstage-community/plugin-scaffolder-backend-module-http-request`](https://github.com/backstage/community-plugins/tree/main/workspaces/scaffolder/plugins/scaffolder-backend-module-http-request)**
+
+## Migration Guide
+
+1. Swap the dependency in your backend:
+
+   ```bash
+   cd packages/backend
+   yarn remove @roadiehq/scaffolder-backend-module-http-request
+   yarn add @backstage-community/plugin-scaffolder-backend-module-http-request
+   ```
+
+2. Update the import in `packages/backend/src/index.ts`:
+
+   ```diff
+   - backend.add(import('@roadiehq/scaffolder-backend-module-http-request'));
+   + backend.add(import('@backstage-community/plugin-scaffolder-backend-module-http-request'));
+   ```
+
+   If you import from `@roadiehq/scaffolder-backend-module-http-request/new-backend`, switch to the package root as shown above. The community package has no `/new-backend` entry point.
+
+The action ID (`http:backstage:request`), inputs and outputs are unchanged, so existing templates keep working.
+
+For issues with the new package, file an issue in the [Backstage Community Plugins repository](https://github.com/backstage/community-plugins).
+
+---
+
+# scaffolder-backend-module-http-request (deprecated)
 
 Welcome to the `http` actions for the `scaffolder-backend`.
 
