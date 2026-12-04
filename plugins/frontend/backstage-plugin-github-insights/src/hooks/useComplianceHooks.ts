@@ -40,7 +40,7 @@ export const useProtectedBranches = (
     let result;
     try {
       const { token } = await auth.getCredentials({
-        url: `https://${hostname}/`,
+        url: `https://${hostname}/${owner}/${repo}`,
         additionalScope: {
           customScopes: {
             github: ['repo'],
@@ -100,7 +100,7 @@ export const useRepoLicence = (
     }
 
     const { token } = await auth.getCredentials({
-      url: `https://${hostname}/`,
+      url: `https://${hostname}/${owner}/${repo}`,
       additionalScope: {
         customScopes: {
           github: ['repo'],

@@ -41,7 +41,7 @@ export const useRequest = (
     let result;
     try {
       const { token } = await auth.getCredentials({
-        url: `https://${hostname}/`,
+        url: `https://${hostname}/${owner}/${repo}`,
         additionalScope: {
           customScopes: {
             github: ['repo'],

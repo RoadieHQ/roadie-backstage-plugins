@@ -18,6 +18,7 @@ import useAsync from 'react-use/esm/useAsync';
 import { Octokit } from '@octokit/rest';
 import { useApi } from '@backstage/core-plugin-api';
 import { useEntityGithubScmIntegration } from './useEntityGithubScmIntegration';
+import { useProjectEntity } from './useProjectEntity';
 import { ContributorData, GithubRequestState } from '../components/types';
 import { useEntity } from '@backstage/plugin-catalog-react';
 import { useStore } from '../components/store';
@@ -29,6 +30,7 @@ export const useContributor = (
   const auth = useApi(scmAuthApiRef);
   const { entity } = useEntity();
   const { hostname, baseUrl } = useEntityGithubScmIntegration(entity);
+  const { owner, repo } = useProjectEntity(entity);
 
   const { state: contributorData, setState: setContributorData } = useStore(
     state => state.contributor,
@@ -40,7 +42,7 @@ export const useContributor = (
     let result;
     try {
       const { token } = await auth.getCredentials({
-        url: `https://${hostname}/`,
+        url: `https://${hostname}/${owner}/${repo}`,
         additionalScope: {
           customScopes: {
             github: ['repo'],

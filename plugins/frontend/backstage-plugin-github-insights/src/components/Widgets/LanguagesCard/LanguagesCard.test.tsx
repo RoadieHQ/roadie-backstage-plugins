@@ -37,7 +37,7 @@ import {
 import { defaultIntegrationsConfig } from '../../../mocks/scmIntegrationsApiMock';
 
 const mockScmAuth = {
-  getCredentials: async () => ({ token: 'test-token' }),
+  getCredentials: jest.fn(async () => ({ token: 'test-token' })),
 };
 
 const apis: [AnyApiRef, Partial<unknown>][] = [
@@ -83,6 +83,12 @@ describe('LanguagesCard', () => {
 
     expect(await screen.findByText(/TypeScript/)).toBeInTheDocument();
     expect(await screen.findByText(/93.73/)).toBeInTheDocument();
+    expect(mockScmAuth.getCredentials).toHaveBeenCalledWith(
+      expect.objectContaining({ url: 'https://github.com/mcalus3/backstage' }),
+    );
+    expect(mockScmAuth.getCredentials).not.toHaveBeenCalledWith(
+      expect.objectContaining({ url: 'https://github.com/' }),
+    );
   });
   it('should display a card with the data from state on second render when it gets 304 response', async () => {
     const { rerender } = render(
