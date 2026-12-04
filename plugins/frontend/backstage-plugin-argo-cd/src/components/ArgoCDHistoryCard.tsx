@@ -79,11 +79,12 @@ const withRevisionDetails = async (
       revisionID: getRevisionId(row),
       instanceName: row.instance,
     });
-  } catch {
+  } catch (e) {
     // ArgoCD can't always read a revision's metadata, for example when the
     // commit is gone from the repository. Without this, one failed lookup
     // would leave every row on "Loading...".
     row.revisionDetails = NO_REVISION_DETAILS;
+    row.revisionDetailsError = e instanceof Error ? e.message : String(e);
   }
   return row;
 };

@@ -48,12 +48,13 @@ test.describe('Argo CD', () => {
   test.describe('Navigate to Overview', () => {
     test('should show the ArgoCD History card', async ({ page }) => {
       await expect(page.getByText('ArgoCD history')).toBeVisible();
-      await expect(page.getByRole('link', { name: 'test-app' })).toBeVisible();
+      // The fixture's history has two deployments of the same revision
+      await expect(page.getByRole('link', { name: 'test-app' })).toHaveCount(2);
       await expect(
         page.getByText('53e28ff20cc530b9ada2173fbbd64d48338583ba'),
-      ).toBeVisible();
-      await expect(page.getByText('test-user')).toBeVisible();
-      await expect(page.getByText('Update README.md')).toBeVisible();
+      ).toHaveCount(2);
+      await expect(page.getByText('test-user')).toHaveCount(2);
+      await expect(page.getByText('Update README.md')).toHaveCount(2);
     });
 
     test('should show ArgoCD app details card', async ({ page }) => {
@@ -71,10 +72,11 @@ test.describe('Argo CD', () => {
       await page.getByTestId('header-tab-13').click();
 
       await expect(page.getByText('ArgoCD history')).toBeVisible();
-      await expect(page.getByText('test-app')).toBeVisible();
+      // The fixture's history has two deployments of the same revision
+      await expect(page.getByText('test-app')).toHaveCount(2);
       await expect(
         page.getByText('53e28ff20cc530b9ada2173fbbd64d48338583ba'),
-      ).toBeVisible();
+      ).toHaveCount(2);
     });
   });
 });

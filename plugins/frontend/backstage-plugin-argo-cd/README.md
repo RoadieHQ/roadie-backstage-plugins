@@ -177,7 +177,7 @@ argocd:
 
 ## Leave out the revision details
 
-For each revision in the `ArgoCDHistoryCard`, the plugin asks ArgoCD for the commit's author and message, which ArgoCD reads from the Git repository. If ArgoCD can't read a revision, for example because the commit is gone from the repository, that row shows `n/a`. If you don't need these details, or ArgoCD can't read them in your setup, you can skip the requests. The history table then leaves out the Author and Message columns:
+For each revision in the `ArgoCDHistoryCard`, the plugin asks ArgoCD for the commit's author and message, which ArgoCD reads from the Git repository. If ArgoCD can't read a revision, for example because the commit is gone from the repository, that row shows `n/a`; hover over it to see the error. If you don't need these details, or ArgoCD can't read them in your setup, you can skip the requests. The history table then leaves out the Author and Message columns:
 
 ```yaml
 argocd:

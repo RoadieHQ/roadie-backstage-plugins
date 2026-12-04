@@ -18,7 +18,7 @@ import { ConfigReader } from '@backstage/core-app-api';
 import { configApiRef, errorApiRef } from '@backstage/core-plugin-api';
 import { EntityProvider } from '@backstage/plugin-catalog-react';
 import { renderInTestApp, TestApiProvider } from '@backstage/test-utils';
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import { argoCDApiRef } from '../api';
 import { getEntityStub, getResponseStub } from '../mocks/mocks';
 import { ArgoCDHistoryCard } from './ArgoCDHistoryCard';
@@ -102,6 +102,10 @@ describe('ArgoCDHistoryCard', () => {
 
     expect(await screen.findAllByText('n/a')).toHaveLength(4);
     expect(screen.queryByText('Loading...')).not.toBeInTheDocument();
+    // Nothing failed, so there is no error to show on hover
+    expect(
+      screen.queryByTitle(/Could not load the revision details/),
+    ).not.toBeInTheDocument();
   });
 
   it('shows n/a for a revision whose details fail to load, and the details of the others', async () => {
@@ -121,6 +125,29 @@ describe('ArgoCDHistoryCard', () => {
     expect(screen.getByText('Update guestbook')).toBeInTheDocument();
     expect(screen.getAllByText('n/a')).toHaveLength(2);
     expect(screen.queryByText('Loading...')).not.toBeInTheDocument();
+  });
+
+  it('shows the error of a failed lookup when hovering over its n/a', async () => {
+    const getRevisionDetails = jest.fn(async ({ revisionID }) => {
+      if (revisionID === secondRevision) {
+        throw new Error('failed to fetch data, status 500: Internal Error');
+      }
+      return {
+        author: 'Jane Doe',
+        message: 'Update guestbook',
+        date: '2020-11-18T16:47:04Z',
+      };
+    });
+    await renderCard(getRevisionDetails);
+
+    const error =
+      'Could not load the revision details: failed to fetch data, status 500: Internal Error';
+    // Author and Message of the failed row; not the row that loaded
+    expect(await screen.findAllByTitle(error)).toHaveLength(2);
+    expect(screen.getByText('Jane Doe')).not.toHaveAttribute('title');
+
+    fireEvent.mouseOver(screen.getAllByText('n/a')[0]);
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(error);
   });
 
   it('skips the revision details and their columns when loadRevisionDetails is false', async () => {
