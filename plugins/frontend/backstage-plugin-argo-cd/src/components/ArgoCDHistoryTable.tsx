@@ -36,9 +36,11 @@ export type ArgoCDHistoryTableRow = ArgoCDAppHistoryDetails & {
 export const ArgoCDHistoryTable = ({
   data,
   retry,
+  showRevisionDetails = true,
 }: {
   data: ArgoCDHistoryTableRow[];
   retry: () => void;
+  showRevisionDetails?: boolean;
 }) => {
   const configApi = useApi(configApiRef);
   const namespaced =
@@ -112,20 +114,32 @@ export const ArgoCDHistoryTable = ({
         </List>
       ),
     },
-    {
-      title: 'Author',
-      field: 'revisionDetails.author',
-      render: (row: any): ReactNode => (
-        <div>{row.revisionDetails?.author || 'Loading...'}</div>
-      ),
-    },
-    {
-      title: 'Message',
-      field: 'revisionDetails.message',
-      render: (row: any): ReactNode => (
-        <div>{row.revisionDetails?.message || 'Loading...'}</div>
-      ),
-    },
+    ...(showRevisionDetails
+      ? [
+          {
+            title: 'Author',
+            field: 'revisionDetails.author',
+            render: (row: any): ReactNode => (
+              <div>
+                {row.revisionDetails
+                  ? row.revisionDetails.author || 'n/a'
+                  : 'Loading...'}
+              </div>
+            ),
+          },
+          {
+            title: 'Message',
+            field: 'revisionDetails.message',
+            render: (row: any): ReactNode => (
+              <div>
+                {row.revisionDetails
+                  ? row.revisionDetails.message || 'n/a'
+                  : 'Loading...'}
+              </div>
+            ),
+          },
+        ]
+      : []),
     {
       title: 'Revision',
       field: 'revision',
