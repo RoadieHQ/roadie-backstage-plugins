@@ -16,7 +16,7 @@
 
 import { Table, TableColumn } from '@backstage/core-components';
 import { configApiRef, useApi } from '@backstage/core-plugin-api';
-import { Link, List, ListItem } from '@material-ui/core';
+import { Link, List, ListItem, Tooltip } from '@material-ui/core';
 import { ReactNode } from 'react';
 import SyncIcon from '@material-ui/icons/Sync';
 import { DateTime } from 'luxon';
@@ -31,14 +31,37 @@ export type ArgoCDHistoryTableRow = ArgoCDAppHistoryDetails & {
   instance?: string;
   frontendUrl?: string;
   revisionDetails?: ArgoCDAppDeployRevisionDetails;
+  revisionDetailsError?: string;
+};
+
+const revisionDetail = (
+  row: ArgoCDHistoryTableRow,
+  field: 'author' | 'message',
+): ReactNode => {
+  if (!row.revisionDetails) {
+    return <div>Loading...</div>;
+  }
+  const text = row.revisionDetails[field] || 'n/a';
+  if (!row.revisionDetailsError) {
+    return <div>{text}</div>;
+  }
+  return (
+    <Tooltip
+      title={`Could not load the revision details: ${row.revisionDetailsError}`}
+    >
+      <div>{text}</div>
+    </Tooltip>
+  );
 };
 
 export const ArgoCDHistoryTable = ({
   data,
   retry,
+  showRevisionDetails = true,
 }: {
   data: ArgoCDHistoryTableRow[];
   retry: () => void;
+  showRevisionDetails?: boolean;
 }) => {
   const configApi = useApi(configApiRef);
   const namespaced =
@@ -112,20 +135,20 @@ export const ArgoCDHistoryTable = ({
         </List>
       ),
     },
-    {
-      title: 'Author',
-      field: 'revisionDetails.author',
-      render: (row: any): ReactNode => (
-        <div>{row.revisionDetails?.author || 'Loading...'}</div>
-      ),
-    },
-    {
-      title: 'Message',
-      field: 'revisionDetails.message',
-      render: (row: any): ReactNode => (
-        <div>{row.revisionDetails?.message || 'Loading...'}</div>
-      ),
-    },
+    ...(showRevisionDetails
+      ? [
+          {
+            title: 'Author',
+            field: 'revisionDetails.author',
+            render: (row: any): ReactNode => revisionDetail(row, 'author'),
+          },
+          {
+            title: 'Message',
+            field: 'revisionDetails.message',
+            render: (row: any): ReactNode => revisionDetail(row, 'message'),
+          },
+        ]
+      : []),
     {
       title: 'Revision',
       field: 'revision',

@@ -17,6 +17,13 @@ export interface Config {
      */
     revisionsToLoad?: number;
     /**
+     * Whether the history table loads the author and commit message of each
+     * revision from ArgoCD. Set to false to skip those requests and leave the
+     * Author and Message columns out. Defaults to true.
+     * @visibility frontend
+     */
+    loadRevisionDetails?: boolean;
+    /**
      * The base url of the ArgoCD instance.
      * @visibility frontend
      */

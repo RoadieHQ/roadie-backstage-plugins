@@ -51,27 +51,41 @@ const getRevisionId = (row: any): string => {
   return row.revision;
 };
 
+const NO_REVISION_DETAILS = { author: 'n/a', message: 'n/a', date: 'n/a' };
+
 const withRevisionDetails = async (
   api: ArgoCDApi,
   url: string,
   row: any,
+  loadRevisionDetails: boolean,
 ): Promise<ArgoCDHistoryTableRow> => {
   if (row.sources) {
     row.source = row.sources[0];
     row.revision = row.revisions[0];
   }
+  if (!loadRevisionDetails) {
+    return row;
+  }
   if (isHelmChart(row)) {
-    row.revisionDetails = { author: 'n/a', message: 'n/a', date: 'n/a' };
+    row.revisionDetails = NO_REVISION_DETAILS;
     return row;
   }
 
-  row.revisionDetails = await api.getRevisionDetails({
-    url: url,
-    app: row.app,
-    appNamespace: row.appNamespace,
-    revisionID: getRevisionId(row),
-    instanceName: row.instance,
-  });
+  try {
+    row.revisionDetails = await api.getRevisionDetails({
+      url: url,
+      app: row.app,
+      appNamespace: row.appNamespace,
+      revisionID: getRevisionId(row),
+      instanceName: row.instance,
+    });
+  } catch (e) {
+    // ArgoCD can't always read a revision's metadata, for example when the
+    // commit is gone from the repository. Without this, one failed lookup
+    // would leave every row on "Loading...".
+    row.revisionDetails = NO_REVISION_DETAILS;
+    row.revisionDetailsError = e instanceof Error ? e.message : String(e);
+  }
   return row;
 };
 
@@ -89,8 +103,11 @@ const ArgoCDHistory = ({ entity }: { entity: Entity }) => {
     projectName,
   });
 
+  const configApi = useApi(configApiRef);
   const revisionsToLoad =
-    useApi(configApiRef).getOptionalNumber('argocd.revisionsToLoad') || -1;
+    configApi.getOptionalNumber('argocd.revisionsToLoad') || undefined;
+  const loadRevisionDetails =
+    configApi.getOptionalBoolean('argocd.loadRevisionDetails') ?? true;
 
   useEffect(() => {
     if (!value) {
@@ -130,12 +147,13 @@ const ArgoCDHistory = ({ entity }: { entity: Entity }) => {
     // Update all items at once because otherwise it could lead to the too many re-renders error
     Promise.all(
       revisions.map(
-        async row => await withRevisionDetails(argoCDApi, url, row),
+        async row =>
+          await withRevisionDetails(argoCDApi, url, row, loadRevisionDetails),
       ),
     ).then(rowsWithRevisions => {
       setTableRows(rowsWithRevisions.filter(row => row));
     });
-  }, [value, argoCDApi, url, revisionsToLoad]);
+  }, [value, argoCDApi, url, revisionsToLoad, loadRevisionDetails]);
 
   if (loading) {
     return (
@@ -153,7 +171,13 @@ const ArgoCDHistory = ({ entity }: { entity: Entity }) => {
   }
 
   if (tableRows.length) {
-    return <ArgoCDHistoryTable data={tableRows} retry={retry} />;
+    return (
+      <ArgoCDHistoryTable
+        data={tableRows}
+        retry={retry}
+        showRevisionDetails={loadRevisionDetails}
+      />
+    );
   }
 
   return null;
