@@ -15,6 +15,7 @@
  */
 
 import { Link, Table, TableColumn } from '@backstage/core-components';
+import { configApiRef, useApiHolder } from '@backstage/core-plugin-api';
 import { Box, Tooltip } from '@material-ui/core';
 import Person from '@material-ui/icons/Person';
 import { Ticket } from '../../types';
@@ -38,13 +39,13 @@ export type IssuesTableProps = {
   )[];
 };
 
-const availableColumns: TableColumn<Ticket>[] = [
+const getAvailableColumns = (siteUrl?: string): TableColumn<Ticket>[] => [
   {
     title: 'Key',
     field: 'key',
     render: data => (
       <Link
-        to={new URL(`/browse/${data?.key}`, data.self).href}
+        to={new URL(`/browse/${data?.key}`, siteUrl || data.self).href}
         target="_blank"
         rel="noopener noreferrer"
       >
@@ -166,7 +167,7 @@ const availableColumns: TableColumn<Ticket>[] = [
         to={
           new URL(
             `/browse/${data?.fields?.project?.key}`,
-            data?.fields?.project?.self,
+            siteUrl || data?.fields?.project?.self,
           ).href
         }
         target="_blank"
@@ -192,20 +193,29 @@ export const IssuesTable = ({
     'created',
     'updated',
   ],
-}: IssuesTableProps) => (
-  <Table
-    title={title ?? 'Issues'}
-    subtitle={subtitle ?? ''}
-    options={{
-      paging: true,
-      search: false,
-      sorting: true,
-      draggable: false,
-      padding: 'dense',
-    }}
-    data={issues ?? []}
-    columns={columnIds
-      .map(it => availableColumns.find(column => column.id === it))
-      .filter(it => !!it)}
-  />
-);
+}: IssuesTableProps) => {
+  const apiHolder = useApiHolder();
+  const siteUrl = apiHolder
+    .get(configApiRef)
+    ?.getOptionalString('jira.siteUrl')
+    ?.replace(/\/+$/, '');
+  const availableColumns = getAvailableColumns(siteUrl);
+
+  return (
+    <Table
+      title={title ?? 'Issues'}
+      subtitle={subtitle ?? ''}
+      options={{
+        paging: true,
+        search: false,
+        sorting: true,
+        draggable: false,
+        padding: 'dense',
+      }}
+      data={issues ?? []}
+      columns={columnIds
+        .map(it => availableColumns.find(column => column.id === it))
+        .filter(it => !!it)}
+    />
+  );
+};
