@@ -41,7 +41,7 @@ import {
 import { defaultIntegrationsConfig } from '../../../mocks/scmIntegrationsApiMock';
 
 const mockScmAuth = {
-  getCredentials: async () => ({ token: 'test-token' }),
+  getCredentials: jest.fn(async () => ({ token: 'test-token' })),
 };
 
 const apis: [AnyApiRef, Partial<unknown>][] = [
@@ -91,6 +91,12 @@ describe('ComplianceCard', () => {
 
     expect(await screen.findByText('master')).toBeInTheDocument();
     expect(await screen.findByText('Apache License')).toBeInTheDocument();
+    expect(mockScmAuth.getCredentials).toHaveBeenCalledWith(
+      expect.objectContaining({ url: 'https://github.com/mcalus3/backstage' }),
+    );
+    expect(mockScmAuth.getCredentials).not.toHaveBeenCalledWith(
+      expect.objectContaining({ url: 'https://github.com/' }),
+    );
   });
   it('should display card with data from state on second render', async () => {
     const { rerender } = render(

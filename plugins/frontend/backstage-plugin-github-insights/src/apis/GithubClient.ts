@@ -87,9 +87,13 @@ export class GithubClient implements GithubApi {
     this.scmAuthApi = options.scmAuthApi;
   }
 
-  private async getOctokit(hostname: string = 'github.com'): Promise<Octokit> {
+  private async getOctokit(
+    owner: string,
+    repo: string,
+    hostname: string = 'github.com',
+  ): Promise<Octokit> {
     const { token } = await this.scmAuthApi.getCredentials({
-      url: `https://${hostname}/`,
+      url: `https://${hostname}/${owner}/${repo}`,
       additionalScope: {
         customScopes: {
           github: ['repo'],
@@ -111,7 +115,7 @@ export class GithubClient implements GithubApi {
   }> {
     const { path: customReadmePath, repo, owner, branch, hostname } = props;
 
-    const octokit = await this.getOctokit(hostname);
+    const octokit = await this.getOctokit(owner, repo, hostname);
 
     let query = 'readme';
     if (customReadmePath) {
