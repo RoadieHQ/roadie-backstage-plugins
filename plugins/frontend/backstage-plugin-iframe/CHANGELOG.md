@@ -1,5 +1,11 @@
 # @roadiehq/backstage-plugin-iframe
 
+## 1.9.0
+
+### Minor Changes
+
+- eaa3073: Add an `allowFullScreen` option to iframe cards and content.
+
 ## 1.8.0
 
 ### Minor Changes

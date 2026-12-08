@@ -1,6 +1,6 @@
 {
   "name": "@roadiehq/backstage-plugin-github-insights",
-  "version": "3.6.2",
+  "version": "3.6.3",
   "exports": {
     ".": "./src/index.ts",
     "./alpha": "./src/alpha.tsx",
