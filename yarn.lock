@@ -12939,7 +12939,7 @@ __metadata:
     "@types/mock-fs": "npm:^4.13.1"
     aws-sdk-client-mock: "npm:^0.6.0"
     fs-extra: "npm:^10.0.0"
-    glob: "npm:^13.0.0"
+    glob: "npm:^14.0.6"
     mock-fs: "npm:^5.1.2"
   languageName: unknown
   linkType: soft
@@ -25275,7 +25275,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"glob@npm:^14.0.0":
+"glob@npm:^14.0.0, glob@npm:^14.0.6":
   version: 14.0.8
   resolution: "glob@npm:14.0.8"
   dependencies:
