@@ -12671,7 +12671,7 @@ __metadata:
     "@types/lodash": "npm:^4.14.151"
     "@types/nunjucks": "npm:^3.2.6"
     aws-sdk-client-mock: "npm:^4.1.0"
-    js-yaml: "npm:^4.3.3"
+    js-yaml: "npm:^5.4.1"
     link2aws: "npm:^1.0.18"
     lodash: "npm:^4.17.21"
     nunjucks: "npm:^3.2.4"
@@ -12899,7 +12899,7 @@ __metadata:
     "@vercel/ncc": "npm:^0.38.0"
     ajv: "npm:^8.4.0"
     ajv-formats: "npm:^2.1.0"
-    js-yaml: "npm:^4.3.3"
+    js-yaml: "npm:^5.4.1"
     memfs: "npm:^4.7.7"
     minimist: "npm:^1.2.5"
     typescript: "npm:~5.8.0"
@@ -28311,14 +28311,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"js-yaml@npm:^4.3.3":
-  version: 4.3.3
-  resolution: "js-yaml@npm:4.3.3"
+"js-yaml@npm:^5.4.1":
+  version: 5.4.1
+  resolution: "js-yaml@npm:5.4.1"
   dependencies:
     argparse: "npm:^2.0.1"
   bin:
-    js-yaml: bin/js-yaml.js
-  checksum: 10/9ca248ec6f9ca5045a0bf5700945c317cc51c29d0a50fafa87ea2090603ca7203c08a7dfa625d78253d84aec3b5b6702ad1d3eea80a2442a75826c8405f2d150
+    js-yaml: bin/js-yaml.mjs
+  checksum: 10/6fff9ee00bd59aeb7e1484b4281f5e927b117cbfbf3ffa6c0fef0c58519317eb61527e93c4aa70f417709229bc1eeed63cba773913577a64405975a72fba7180
   languageName: node
   linkType: hard
 
