@@ -1,5 +1,11 @@
 # @roadiehq/scaffolder-backend-module-utils
 
+## 4.3.1
+
+### Patch Changes
+
+- 01c2e91: Bump dependencies: `js-yaml` to `^4.3.2` and `jsonata` to `^2.2.1`. Also refresh transitive dependencies in the lockfile (isomorphic-git, @backstage/plugin-catalog-backend, multer, ip-address, dompurify, @grpc/grpc-js, markdown-it, svgo, mysql2, postcss, browserslist, node-forge, cross-spawn, ws, terser, webpack-dev-middleware).
+
 ## 4.3.0
 
 ### Minor Changes
