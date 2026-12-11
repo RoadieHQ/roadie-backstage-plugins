@@ -39,6 +39,8 @@ const serviceEntityPage = (
 
 3. Run backstage app with `yarn start` and navigate to services tabs.
 
+To leave out parts of the page, pass `hideEnvironments` (the environments card) or `hideLicense` (the license row in the compliance card), for example `<EntityGithubInsightsContent hideEnvironments hideLicense />`.
+
 ## Widgets setup
 
 1. You must install plugin by following the steps above to add widgets to your Overview. You might add only selected widgets or all of them.
@@ -87,6 +89,8 @@ By default the plugin will use the annotation `github.com/project-slug` and get 
 // packages/app/src/components/catalog/EntityPage.tsx
 import { EntityGithubInsightsComplianceCard } from '@roadiehq/backstage-plugin-github-insights';
 ```
+
+Pass `hideLicense` to leave out the license row and its request.
 
 ![a preview of the compliance widget](docs/compliance-report-widget.png)
 
@@ -173,6 +177,11 @@ app:
         config:
           filter:
             kind: component
+          hideLicense: true
+    - entity-content:code-insights:
+        config:
+          hideEnvironments: true # hide the environments card
+          hideLicense: true # hide the license row in the compliance card
     - entity-card:code-insights/readme:
         config:
           maxHeight: 350

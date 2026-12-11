@@ -137,4 +137,49 @@ describe('ComplianceCard', () => {
     expect(await screen.findByText('master')).toBeInTheDocument();
     expect(await screen.findByText('Apache License')).toBeInTheDocument();
   });
+
+  it('should show the license row by default', async () => {
+    render(
+      wrapInTestApp(
+        <TestApiProvider apis={apis}>
+          <ThemeProvider theme={lightTheme}>
+            <EntityProvider entity={entityMock}>
+              <ComplianceCard />
+            </EntityProvider>
+          </ThemeProvider>
+        </TestApiProvider>,
+      ),
+    );
+
+    expect(await screen.findByText('License')).toBeInTheDocument();
+  });
+
+  it('should hide the license row and skip the license request with hideLicense', async () => {
+    const licenseRequested = jest.fn();
+    worker.use(
+      rest.get(
+        'https://api.github.com/repos/mcalus3/backstage/contents/LICENSE',
+        (_, res, ctx) => {
+          licenseRequested();
+          return res(ctx.status(404));
+        },
+      ),
+    );
+
+    render(
+      wrapInTestApp(
+        <TestApiProvider apis={apis}>
+          <ThemeProvider theme={lightTheme}>
+            <EntityProvider entity={entityMock}>
+              <ComplianceCard hideLicense />
+            </EntityProvider>
+          </ThemeProvider>
+        </TestApiProvider>,
+      ),
+    );
+
+    expect(await screen.findByText('master')).toBeInTheDocument();
+    expect(screen.queryByText('License')).not.toBeInTheDocument();
+    expect(licenseRequested).not.toHaveBeenCalled();
+  });
 });

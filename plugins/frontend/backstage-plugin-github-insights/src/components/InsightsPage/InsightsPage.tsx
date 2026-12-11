@@ -36,7 +36,15 @@ import {
 } from '../Widgets';
 import { useEntity } from '@backstage/plugin-catalog-react';
 
-export const InsightsPage = () => {
+export type InsightsPageProps = {
+  /** Hide the environments card, for example when the API rejects the token. */
+  hideEnvironments?: boolean;
+  /** Hide the license row in the compliance card. */
+  hideLicense?: boolean;
+};
+
+export const InsightsPage = (props: InsightsPageProps) => {
+  const { hideEnvironments, hideLicense } = props;
   const { entity } = useEntity();
 
   return isGithubInsightsAvailable(entity) ? (
@@ -50,8 +58,8 @@ export const InsightsPage = () => {
             <ContributorsCard />
             <LanguagesCard />
             <ReleasesCard />
-            <EnvironmentsCard />
-            <ComplianceCard />
+            {!hideEnvironments && <EnvironmentsCard />}
+            <ComplianceCard hideLicense={hideLicense} />
           </Grid>
           <Grid item sm={12} md={6} lg={8}>
             <ReadMeCard maxHeight={450} />

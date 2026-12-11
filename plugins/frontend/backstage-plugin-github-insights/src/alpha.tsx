@@ -40,24 +40,40 @@ const githubApi = ApiBlueprint.make({
     }),
 });
 
-const githubInsightsEntityContent = EntityContentBlueprint.make({
-  params: {
-    path: '/github-insights',
-    title: 'GitHub Insights',
-    filter: isGithubInsightsAvailable,
-    loader: () =>
-      import('./components/InsightsPage').then(m => <m.InsightsPage />),
+const githubInsightsEntityContent = EntityContentBlueprint.makeWithOverrides({
+  configSchema: {
+    hideEnvironments: z.boolean().optional(),
+    hideLicense: z.boolean().optional(),
+  },
+  factory(originalFactory, { config }) {
+    return originalFactory({
+      path: '/github-insights',
+      title: 'GitHub Insights',
+      filter: isGithubInsightsAvailable,
+      loader: () =>
+        import('./components/InsightsPage').then(m => (
+          <m.InsightsPage {...config} />
+        )),
+    });
   },
 });
 
-const githubInsightsComplianceEntityCard = EntityCardBlueprint.make({
-  name: 'compliance',
-  params: {
-    filter: isGithubInsightsAvailable,
-    loader: () =>
-      import('./components/Widgets').then(m => <m.ComplianceCard />),
-  },
-});
+const githubInsightsComplianceEntityCard =
+  EntityCardBlueprint.makeWithOverrides({
+    name: 'compliance',
+    configSchema: {
+      hideLicense: z.boolean().optional(),
+    },
+    factory(originalFactory, { config }) {
+      return originalFactory({
+        filter: isGithubInsightsAvailable,
+        loader: () =>
+          import('./components/Widgets').then(m => (
+            <m.ComplianceCard {...config} />
+          )),
+      });
+    },
+  });
 
 const githubInsightsContributorsEntityCard = EntityCardBlueprint.make({
   name: 'contributors',

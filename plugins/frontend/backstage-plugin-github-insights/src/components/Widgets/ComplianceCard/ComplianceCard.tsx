@@ -38,14 +38,19 @@ import { useEntity } from '@backstage/plugin-catalog-react';
 import { getHostname } from '../../utils/githubUtils';
 import { GitHubAuthorizationWrapper } from '@roadiehq/github-auth-utils-react';
 
-const ComplianceCardContent = () => {
+export type ComplianceCardProps = {
+  /** Hide the license row and skip the license request. */
+  hideLicense?: boolean;
+};
+
+const ComplianceCardContent = ({ hideLicense }: ComplianceCardProps) => {
   const { entity } = useEntity();
   const { branches, loading, error } = useProtectedBranches(entity);
   const {
     license,
     loading: licenseLoading,
     error: licenseError,
-  } = useRepoLicence(entity);
+  } = useRepoLicence(entity, { skip: hideLicense });
   const classes = useStyles();
   const { owner, repo } = useProjectEntity(entity);
   const projectAlert = isGithubInsightsAvailable(entity);
@@ -89,34 +94,36 @@ const ComplianceCardContent = () => {
                 <span>None</span>
               </Box>
             ),
-          License:
-            license === NO_LICENSE_MSG ? (
-              <Box display="flex" alignItems="center">
-                <WarningIcon
-                  style={{
-                    color: 'orange',
-                    marginRight: '5px',
-                    flexShrink: 0,
-                  }}
-                />
-                <span>None</span>
-              </Box>
-            ) : (
-              license
-            ),
+          ...(!hideLicense && {
+            License:
+              license === NO_LICENSE_MSG ? (
+                <Box display="flex" alignItems="center">
+                  <WarningIcon
+                    style={{
+                      color: 'orange',
+                      marginRight: '5px',
+                      flexShrink: 0,
+                    }}
+                  />
+                  <span>None</span>
+                </Box>
+              ) : (
+                license
+              ),
+          }),
         }}
       />
     </InfoCard>
   );
 };
 
-const ComplianceCard = () => {
+const ComplianceCard = (props: ComplianceCardProps) => {
   const { entity } = useEntity();
   const hostname = getHostname(entity);
 
   return (
     <GitHubAuthorizationWrapper title="Compliance" hostname={hostname}>
-      <ComplianceCardContent />
+      <ComplianceCardContent {...props} />
     </GitHubAuthorizationWrapper>
   );
 };

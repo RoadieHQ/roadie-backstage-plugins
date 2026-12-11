@@ -14,11 +14,17 @@
  * limitations under the License.
  */
 
-import { render } from '@testing-library/react';
+import { render, waitFor } from '@testing-library/react';
+import { rest } from 'msw';
+import { setupServer } from 'msw/node';
 import { InsightsPage } from './InsightsPage';
 import { ThemeProvider } from '@material-ui/core';
 import { lightTheme } from '@backstage/theme';
-import { TestApiProvider, wrapInTestApp } from '@backstage/test-utils';
+import {
+  setupRequestMockHandlers,
+  TestApiProvider,
+  wrapInTestApp,
+} from '@backstage/test-utils';
 import { EntityProvider } from '@backstage/plugin-catalog-react';
 
 import { AnyApiRef } from '@backstage/core-plugin-api';
@@ -49,35 +55,87 @@ const apis: [AnyApiRef, Partial<unknown>][] = [
   ],
 ];
 
+const entity = {
+  apiVersion: '1',
+  kind: 'a',
+  metadata: {
+    name: 'Example Service',
+    annotations: {
+      'github.com/project-slug': 'octocat/Hello-World',
+      'backstage.io/managed-by-location':
+        'url:https://github.com/org/repo/blob/master/catalog-info.yaml',
+    },
+  },
+};
+
+const renderPage = (props: Parameters<typeof InsightsPage>[0] = {}) =>
+  render(
+    wrapInTestApp(
+      <TestApiProvider apis={apis}>
+        <ThemeProvider theme={lightTheme}>
+          <EntityProvider entity={entity}>
+            <InsightsPage {...props} />
+          </EntityProvider>
+        </ThemeProvider>
+      </TestApiProvider>,
+    ),
+  );
+
 describe('Insights Page', () => {
-  it('should render', async () => {
-    const renderResult = render(
-      wrapInTestApp(
-        <TestApiProvider apis={apis}>
-          <ThemeProvider theme={lightTheme}>
-            <EntityProvider
-              entity={{
-                apiVersion: '1',
-                kind: 'a',
-                metadata: {
-                  name: 'Example Service',
-                  annotations: {
-                    'github.com/project-slug': 'octocat/Hello-World',
-                    'backstage.io/managed-by-location':
-                      'url:https://github.com/org/repo/blob/master/catalog-info.yaml',
-                  },
-                },
-              }}
-            >
-              <InsightsPage />
-            </EntityProvider>
-          </ThemeProvider>
-        </TestApiProvider>,
-      ),
+  const worker = setupServer();
+  setupRequestMockHandlers(worker);
+
+  const requested: string[] = [];
+
+  beforeEach(() => {
+    requested.length = 0;
+    worker.use(
+      rest.get('https://api.github.com/repos/*', (req, res, ctx) => {
+        requested.push(req.url.pathname);
+        return res(
+          ctx.json(
+            req.url.pathname.endsWith('/environments')
+              ? { environments: [] }
+              : [],
+          ),
+        );
+      }),
     );
+  });
+
+  it('should render', async () => {
+    const renderResult = renderPage();
 
     expect(
       await renderResult.findByText('GitHub Insights'),
     ).toBeInTheDocument();
+  });
+
+  it('should request environments by default', async () => {
+    renderPage();
+
+    await waitFor(() =>
+      expect(requested).toContain('/repos/octocat/Hello-World/environments'),
+    );
+  });
+
+  it('should not request environments with hideEnvironments', async () => {
+    const renderResult = renderPage({ hideEnvironments: true });
+
+    await renderResult.findByText('GitHub Insights');
+    await waitFor(() =>
+      expect(requested).toContain('/repos/octocat/Hello-World/branches'),
+    );
+    expect(requested).not.toContain('/repos/octocat/Hello-World/environments');
+  });
+
+  it('should not request the license with hideLicense', async () => {
+    const renderResult = renderPage({ hideLicense: true });
+
+    await renderResult.findByText('Compliance report');
+    expect(requested).toContain('/repos/octocat/Hello-World/branches');
+    expect(requested).not.toContain(
+      '/repos/octocat/Hello-World/contents/LICENSE',
+    );
   });
 });

@@ -85,6 +85,7 @@ export const useProtectedBranches = (
 
 export const useRepoLicence = (
   entity: Entity,
+  options?: { skip?: boolean },
 ): { license?: string; error?: Error; loading: boolean } => {
   const auth = useApi(scmAuthApiRef);
   const { baseUrl, hostname } = useEntityGithubScmIntegration(entity);
@@ -94,7 +95,12 @@ export const useRepoLicence = (
     state => state.license,
   );
 
+  const skip = options?.skip;
+
   const { value, loading, error } = useAsync(async (): Promise<any> => {
+    if (skip) {
+      return undefined;
+    }
     if (license.data === NO_LICENSE_MSG) {
       return license;
     }
@@ -138,7 +144,7 @@ export const useRepoLicence = (
       }
     }
     return result;
-  }, [baseUrl]);
+  }, [baseUrl, skip]);
 
   if (value) {
     setLicense(value);
