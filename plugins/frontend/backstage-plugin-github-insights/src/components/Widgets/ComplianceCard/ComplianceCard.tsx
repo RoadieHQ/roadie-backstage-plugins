@@ -61,7 +61,7 @@ const ComplianceCardContent = () => {
     return (
       <Alert severity="error">
         Error occurred while fetching data for the compliance card:{' '}
-        {error?.message}
+        {(error ?? licenseError)?.message}
       </Alert>
     );
   }
@@ -99,7 +99,7 @@ const ComplianceCardContent = () => {
                     flexShrink: 0,
                   }}
                 />
-                <span>None</span>
+                <span>No license file in repo</span>
               </Box>
             ) : (
               license
