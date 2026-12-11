@@ -20,6 +20,7 @@ import { Entity } from '@backstage/catalog-model';
 import { useApi } from '@backstage/core-plugin-api';
 import { useProjectEntity } from './useProjectEntity';
 import { useEntityGithubScmIntegration } from './useEntityGithubScmIntegration';
+import { useConditionalHeaders } from './useConditionalHeaders';
 import { useStore } from '../components/store';
 import { scmAuthApiRef } from '@backstage/integration-react';
 
@@ -32,6 +33,7 @@ export const useRequest = (
   const auth = useApi(scmAuthApiRef);
   const { hostname, baseUrl } = useEntityGithubScmIntegration(entity);
   const { owner, repo } = useProjectEntity(entity);
+  const conditionalHeaders = useConditionalHeaders();
 
   const { state: requestState, setState: setRequestState } = useStore(
     state => state.request,
@@ -54,7 +56,7 @@ export const useRequest = (
       const response = await octokit.request(
         `GET /repos/{owner}/{repo}/${requestName}`,
         {
-          headers: { 'if-none-match': requestState[requestName].etag },
+          headers: conditionalHeaders(requestState[requestName].etag),
           baseUrl,
           owner,
           repo,

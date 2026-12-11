@@ -20,6 +20,7 @@ import { OctokitResponse } from '@octokit/types';
 import useAsync from 'react-use/esm/useAsync';
 import { useProjectEntity } from './useProjectEntity';
 import { useEntityGithubScmIntegration } from './useEntityGithubScmIntegration';
+import { useConditionalHeaders } from './useConditionalHeaders';
 import { useStore } from '../components/store';
 import { scmAuthApiRef } from '@backstage/integration-react';
 
@@ -31,6 +32,7 @@ export const useProtectedBranches = (
   const auth = useApi(scmAuthApiRef);
   const { baseUrl, hostname } = useEntityGithubScmIntegration(entity);
   const { owner, repo } = useProjectEntity(entity);
+  const conditionalHeaders = useConditionalHeaders();
 
   const { state: branches, setState: setBranches } = useStore(
     state => state.branches,
@@ -53,9 +55,7 @@ export const useProtectedBranches = (
       const response = await octokit.request(
         'GET /repos/{owner}/{repo}/branches',
         {
-          headers: {
-            'if-none-match': branches.etag,
-          },
+          headers: conditionalHeaders(branches.etag),
           baseUrl,
           owner,
           repo,
@@ -89,6 +89,7 @@ export const useRepoLicence = (
   const auth = useApi(scmAuthApiRef);
   const { baseUrl, hostname } = useEntityGithubScmIntegration(entity);
   const { owner, repo } = useProjectEntity(entity);
+  const conditionalHeaders = useConditionalHeaders();
 
   const { state: license, setState: setLicense } = useStore(
     state => state.license,
@@ -115,9 +116,7 @@ export const useRepoLicence = (
       const response = (await octokit.request(
         'GET /repos/{owner}/{repo}/contents/{path}',
         {
-          headers: {
-            'if-none-match': license.etag,
-          },
+          headers: conditionalHeaders(license.etag),
           baseUrl,
           owner,
           repo,

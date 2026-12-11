@@ -17,7 +17,7 @@
 import { PropsWithChildren } from 'react';
 import { renderHook, waitFor } from '@testing-library/react';
 import { ConfigReader } from '@backstage/core-app-api';
-import { AnyApiRef } from '@backstage/core-plugin-api';
+import { AnyApiRef, configApiRef } from '@backstage/core-plugin-api';
 import { EntityProvider } from '@backstage/plugin-catalog-react';
 import {
   scmAuthApiRef,
@@ -53,11 +53,18 @@ const apis: [AnyApiRef, Partial<unknown>][] = [
   ],
 ];
 
-const wrapper = ({ children }: PropsWithChildren<{}>) => (
-  <TestApiProvider apis={apis}>
-    <EntityProvider entity={entityMock}>{children}</EntityProvider>
-  </TestApiProvider>
-);
+const makeWrapper =
+  (config: object = {}) =>
+  ({ children }: PropsWithChildren<{}>) =>
+    (
+      <TestApiProvider
+        apis={[...apis, [configApiRef, new ConfigReader(config)]]}
+      >
+        <EntityProvider entity={entityMock}>{children}</EntityProvider>
+      </TestApiProvider>
+    );
+
+const wrapper = makeWrapper();
 
 describe('useContributor', () => {
   const worker = setupServer();
@@ -80,5 +87,64 @@ describe('useContributor', () => {
     expect(mockScmAuth.getCredentials).toHaveBeenCalledWith(
       expect.objectContaining({ url: 'https://github.com/mcalus3/backstage' }),
     );
+  });
+
+  describe('conditional requests', () => {
+    const requestHeaders: Array<string | null> = [];
+    const respond = (status: number) =>
+      worker.use(
+        rest.get('https://api.github.com/users/etag-user', (req, res, ctx) => {
+          requestHeaders.push(req.headers.get('if-none-match'));
+          return status === 304
+            ? res(ctx.status(304))
+            : res(
+                ctx.set('etag', '"abc"'),
+                ctx.json({ login: 'etag-user', name: 'Etag User' }),
+              );
+        }),
+      );
+
+    beforeEach(() => {
+      requestHeaders.length = 0;
+    });
+
+    it('omits if-none-match on the first request, then sends the stored ETag', async () => {
+      respond(200);
+      const first = renderHook(() => useContributor('etag-user'), { wrapper });
+      await waitFor(() =>
+        expect(first.result.current.contributor?.login).toBe('etag-user'),
+      );
+      expect(requestHeaders).toEqual([null]);
+
+      respond(304);
+      const second = renderHook(() => useContributor('etag-user'), {
+        wrapper,
+      });
+      await waitFor(() =>
+        expect(second.result.current.contributor?.login).toBe('etag-user'),
+      );
+      expect(second.result.current.error).toBeUndefined();
+      expect(requestHeaders).toEqual([null, '"abc"']);
+    });
+
+    it('never sends if-none-match when conditionalRequests is false', async () => {
+      respond(200);
+      const seed = renderHook(() => useContributor('etag-user'), { wrapper });
+      await waitFor(() =>
+        expect(seed.result.current.contributor?.login).toBe('etag-user'),
+      );
+      requestHeaders.length = 0;
+
+      const { result } = renderHook(() => useContributor('etag-user'), {
+        wrapper: makeWrapper({
+          githubInsights: { conditionalRequests: false },
+        }),
+      });
+      await waitFor(() => expect(requestHeaders).toHaveLength(1));
+      await waitFor(() =>
+        expect(result.current.contributor?.login).toBe('etag-user'),
+      );
+      expect(requestHeaders).toEqual([null]);
+    });
   });
 });

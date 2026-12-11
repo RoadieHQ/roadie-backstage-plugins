@@ -179,6 +179,16 @@ app:
 # ...
 ```
 
+## Conditional requests
+
+The plugin stores the ETag of each GitHub response and sends it back as `if-none-match`, so GitHub can answer `304 Not Modified`. If your app treats every non-2xx response as an error, turn this off:
+
+```yaml
+# app-config.yaml
+githubInsights:
+  conditionalRequests: false
+```
+
 ## Links
 
 - [Backstage](https://backstage.io)

@@ -21,6 +21,7 @@ import { useEntityGithubScmIntegration } from './useEntityGithubScmIntegration';
 import { useProjectEntity } from './useProjectEntity';
 import { ContributorData, GithubRequestState } from '../components/types';
 import { useEntity } from '@backstage/plugin-catalog-react';
+import { useConditionalHeaders } from './useConditionalHeaders';
 import { useStore } from '../components/store';
 import { scmAuthApiRef } from '@backstage/integration-react';
 
@@ -31,6 +32,7 @@ export const useContributor = (
   const { entity } = useEntity();
   const { hostname, baseUrl } = useEntityGithubScmIntegration(entity);
   const { owner, repo } = useProjectEntity(entity);
+  const conditionalHeaders = useConditionalHeaders();
 
   const { state: contributorData, setState: setContributorData } = useStore(
     state => state.contributor,
@@ -53,7 +55,7 @@ export const useContributor = (
       const octokit = new Octokit({ auth: token });
 
       const response = await octokit.request(`GET /users/${username}`, {
-        headers: { 'if-none-match': contributorData[username].etag },
+        headers: conditionalHeaders(contributorData[username].etag),
         baseUrl,
       });
 
