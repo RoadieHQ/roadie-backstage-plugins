@@ -83,6 +83,31 @@ export const useProtectedBranches = (
   };
 };
 
+type RepoLicense = {
+  key?: string;
+  name?: string;
+  spdx_id?: string | null;
+} | null;
+
+/**
+ * The text shown for the license GitHub detected, e.g. "MIT License (MIT)".
+ * GitHub reports a license file it cannot classify as `other` with the SPDX id
+ * `NOASSERTION`.
+ */
+const formatLicense = (license: RepoLicense | undefined): string => {
+  if (!license) {
+    return NO_LICENSE_MSG;
+  }
+  const { key, name, spdx_id: spdxId } = license;
+  if (key === 'other' || spdxId === 'NOASSERTION') {
+    return 'Custom license';
+  }
+  if (name && spdxId) {
+    return `${name} (${spdxId})`;
+  }
+  return name ?? spdxId ?? 'Custom license';
+};
+
 export const useRepoLicence = (
   entity: Entity,
 ): { license?: string; error?: Error; loading: boolean } => {
@@ -95,10 +120,6 @@ export const useRepoLicence = (
   );
 
   const { value, loading, error } = useAsync(async (): Promise<any> => {
-    if (license.data === NO_LICENSE_MSG) {
-      return license;
-    }
-
     const { token } = await auth.getCredentials({
       url: `https://${hostname}/${owner}/${repo}`,
       additionalScope: {
@@ -110,34 +131,29 @@ export const useRepoLicence = (
 
     const octokit = new Octokit({ auth: token });
 
-    let result;
+    // The repository's `license` is what GitHub detected from whichever file
+    // holds it (LICENSE, LICENSE.md, COPYING, ...). It is null for a repository
+    // without one, so a missing license is not a 404.
     try {
-      const response = (await octokit.request(
-        'GET /repos/{owner}/{repo}/contents/{path}',
-        {
-          headers: {
-            'if-none-match': license.etag,
-          },
-          baseUrl,
-          owner,
-          repo,
-          path: 'LICENSE',
+      const response = (await octokit.request('GET /repos/{owner}/{repo}', {
+        headers: {
+          'if-none-match': license.etag,
         },
-      )) as OctokitResponse<any>;
+        baseUrl,
+        owner,
+        repo,
+      })) as OctokitResponse<{ license?: RepoLicense }>;
 
-      const licenseData = atob(response.data.content)
-        .split('\n')
-        .map(line => line.trim())
-        .filter(Boolean)[0];
-      result = { etag: response.headers.etag ?? '', data: licenseData };
+      return {
+        etag: response.headers.etag ?? '',
+        data: formatLicense(response.data.license),
+      };
     } catch (e: any) {
       if (e.status === 304) {
         return license;
-      } else if (e.status === 404) {
-        result = { etag: '', data: NO_LICENSE_MSG };
       }
+      throw e;
     }
-    return result;
   }, [baseUrl]);
 
   if (value) {
