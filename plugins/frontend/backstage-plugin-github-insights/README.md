@@ -88,6 +88,8 @@ By default the plugin will use the annotation `github.com/project-slug` and get 
 import { EntityGithubInsightsComplianceCard } from '@roadiehq/backstage-plugin-github-insights';
 ```
 
+The card lists the protected branches and the repository's license, as GitHub detected it from any license file (`LICENSE`, `LICENSE.md`, `COPYING`, ...). A repository without one shows "No license file in repo".
+
 ![a preview of the compliance widget](docs/compliance-report-widget.png)
 
 #### Contributors Card

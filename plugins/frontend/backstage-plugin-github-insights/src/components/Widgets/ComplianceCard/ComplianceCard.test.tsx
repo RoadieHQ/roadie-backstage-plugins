@@ -27,7 +27,7 @@ import { setupServer } from 'msw/node';
 import {
   branchesResponseMock,
   entityMock,
-  licenseResponseMock,
+  repoResponseMock,
 } from '../../../mocks/mocks';
 import { ThemeProvider } from '@material-ui/core';
 import { lightTheme } from '@backstage/theme';
@@ -66,8 +66,8 @@ describe('ComplianceCard', () => {
   beforeEach(() => {
     worker.use(
       rest.get(
-        'https://api.github.com/repos/mcalus3/backstage/contents/LICENSE',
-        (_, res, ctx) => res(ctx.json(licenseResponseMock)),
+        'https://api.github.com/repos/mcalus3/backstage',
+        (_, res, ctx) => res(ctx.json(repoResponseMock)),
       ),
       rest.get(
         'https://api.github.com/repos/mcalus3/backstage/branches',
@@ -90,7 +90,9 @@ describe('ComplianceCard', () => {
     );
 
     expect(await screen.findByText('master')).toBeInTheDocument();
-    expect(await screen.findByText('Apache License')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Apache License 2.0 (Apache-2.0)'),
+    ).toBeInTheDocument();
     expect(mockScmAuth.getCredentials).toHaveBeenCalledWith(
       expect.objectContaining({ url: 'https://github.com/mcalus3/backstage' }),
     );
@@ -113,7 +115,7 @@ describe('ComplianceCard', () => {
 
     worker.use(
       rest.get(
-        'https://api.github.com/repos/mcalus3/backstage/contents/LICENSE',
+        'https://api.github.com/repos/mcalus3/backstage',
         (_, res, ctx) => res(ctx.status(304)),
       ),
       rest.get(
@@ -135,6 +137,94 @@ describe('ComplianceCard', () => {
     );
 
     expect(await screen.findByText('master')).toBeInTheDocument();
-    expect(await screen.findByText('Apache License')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Apache License 2.0 (Apache-2.0)'),
+    ).toBeInTheDocument();
+  });
+
+  describe('license', () => {
+    afterEach(() => worker.events.removeAllListeners());
+
+    const renderCard = () =>
+      render(
+        wrapInTestApp(
+          <TestApiProvider apis={apis}>
+            <ThemeProvider theme={lightTheme}>
+              <EntityProvider entity={entityMock}>
+                <ComplianceCard />
+              </EntityProvider>
+            </ThemeProvider>
+          </TestApiProvider>,
+        ),
+      );
+
+    const respondWithLicense = (license: object | null) =>
+      worker.use(
+        rest.get(
+          'https://api.github.com/repos/mcalus3/backstage',
+          (_, res, ctx) => res(ctx.json({ ...repoResponseMock, license })),
+        ),
+      );
+
+    it('shows the license GitHub detected, whatever the file is called', async () => {
+      // The repository endpoint names the license of a LICENSE.md, COPYING or
+      // UNLICENSE file as well; no request is made for a particular file.
+      const requested: string[] = [];
+      worker.events.on('request:start', req => {
+        requested.push(req.url.pathname);
+      });
+      respondWithLicense({
+        key: 'mit',
+        name: 'MIT License',
+        spdx_id: 'MIT',
+      });
+
+      renderCard();
+
+      expect(await screen.findByText('MIT License (MIT)')).toBeInTheDocument();
+      expect(requested).toContain('/repos/mcalus3/backstage');
+      expect(requested).not.toContain(
+        '/repos/mcalus3/backstage/contents/LICENSE',
+      );
+    });
+
+    it('says a license file GitHub cannot classify is a custom license', async () => {
+      respondWithLicense({
+        key: 'other',
+        name: 'Other',
+        spdx_id: 'NOASSERTION',
+      });
+
+      renderCard();
+
+      expect(await screen.findByText('Custom license')).toBeInTheDocument();
+    });
+
+    it('says so when the repository has no license file', async () => {
+      respondWithLicense(null);
+
+      renderCard();
+
+      expect(
+        await screen.findByText('No license file in repo'),
+      ).toBeInTheDocument();
+    });
+
+    it('shows the error when the repository cannot be read', async () => {
+      worker.use(
+        rest.get(
+          'https://api.github.com/repos/mcalus3/backstage',
+          (_, res, ctx) =>
+            res(ctx.status(500), ctx.json({ message: 'Server exploded' })),
+        ),
+      );
+
+      renderCard();
+
+      expect(
+        await screen.findByText(/Error occurred while fetching data/),
+      ).toBeInTheDocument();
+      expect(screen.getByText(/Server exploded/)).toBeInTheDocument();
+    });
   });
 });
