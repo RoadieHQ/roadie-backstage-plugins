@@ -44,7 +44,7 @@ import { WizIssue } from './types';
 import MaterialReactTable, { MRT_ColumnDef } from 'material-react-table';
 import FilterAltOutlinedIcon from '@mui/icons-material/FilterAltOutlined';
 import { createTheme, ThemeProvider, ThemeOptions } from '@mui/material/styles';
-import { WIZ_PROJECT_ANNOTATION } from '../constants';
+import { getWizEntityAnnotations } from '../annotations';
 import { useStyles } from '../../style';
 import wizLogo from '../../assets/wiz-logo.png';
 
@@ -115,10 +115,9 @@ export const Issues = () => {
   const api = useApi(wizApiRef);
   const { entity } = useEntity();
   const classes = useStyles();
-  const wizAnnotation =
-    entity?.metadata.annotations?.[WIZ_PROJECT_ANNOTATION] ?? '';
+  const wizAnnotations = getWizEntityAnnotations(entity);
   const { value, loading, error } = useAsync(async () => {
-    return await api.fetchIssuesForProject(wizAnnotation);
+    return await api.fetchIssuesForEntity(wizAnnotations);
   }, []);
 
   const config = useApi(configApiRef);
