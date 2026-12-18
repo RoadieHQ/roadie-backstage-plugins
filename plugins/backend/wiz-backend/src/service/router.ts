@@ -19,7 +19,7 @@ import {
 } from '@backstage/backend-plugin-api';
 import express, { Request, Response, NextFunction } from 'express';
 import Router from 'express-promise-router';
-import { WizClient } from './WizClient';
+import { WizClient, WizEntityAnnotations } from './WizClient';
 
 export interface RouterOptions {
   logger: LoggerService;
@@ -92,6 +92,43 @@ export async function createRouter(
         error:
           error.message ??
           'There was an error fetching issues for this project',
+      });
+    }
+  });
+
+  router.get('/wiz-issues', async (req, res) => {
+    const first = (value: unknown) =>
+      typeof value === 'string' && value ? value : undefined;
+    const annotations: WizEntityAnnotations = {
+      projectId: first(req.query.projectId),
+      assetId: first(req.query.assetId),
+      externalAssetId: first(req.query.externalAssetId),
+      repositoryExternalId: first(req.query.repositoryExternalId),
+    };
+
+    if (!Object.values(annotations).some(Boolean)) {
+      return res.status(400).send({
+        error:
+          'Provide one of projectId, assetId, externalAssetId or repositoryExternalId.',
+      });
+    }
+
+    try {
+      await wizAuthClient.fetchAccessToken();
+      const data = await wizAuthClient.getIssuesForEntity(annotations);
+      if (!data || data.errors) {
+        return res.status(200).send({
+          error: data?.errors?.[0]?.message ?? 'Unable to fetch Wiz issues',
+        });
+      }
+      return res.status(200).json(data);
+    } catch (error: any) {
+      if (error.message.includes('401')) {
+        return res.status(401).send({ error: error.message });
+      }
+      return res.status(error.statusCode ?? 500).send({
+        error:
+          error.message ?? 'There was an error fetching issues for this entity',
       });
     }
   });

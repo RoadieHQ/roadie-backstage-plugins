@@ -20,6 +20,18 @@ export const wizApiRef = createApiRef<WizAPI>({
   id: 'plugin.wiz.service',
 });
 
+/**
+ * The Wiz annotations of an entity. When several are set the backend uses the
+ * most specific one: assetId, externalAssetId, repositoryExternalId, projectId.
+ */
+export type WizEntityAnnotations = {
+  projectId?: string;
+  assetId?: string;
+  externalAssetId?: string;
+  repositoryExternalId?: string;
+};
+
 export interface WizAPI {
   fetchIssuesForProject(projectId: string): Promise<any>;
+  fetchIssuesForEntity(annotations: WizEntityAnnotations): Promise<any>;
 }

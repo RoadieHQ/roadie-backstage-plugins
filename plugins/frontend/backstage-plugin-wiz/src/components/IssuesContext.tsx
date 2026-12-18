@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 import { createContext, ReactNode, useContext } from 'react';
-import { WIZ_PROJECT_ANNOTATION } from './constants';
+import { getWizEntityAnnotations } from './annotations';
 import { useEntity } from '@backstage/plugin-catalog-react';
 import { useApi } from '@backstage/core-plugin-api';
 import { wizApiRef } from '../api';
@@ -35,11 +35,10 @@ export const IssuesProvider = ({ children }: { children: ReactNode }) => {
   const { entity } = useEntity();
   const api = useApi(wizApiRef);
 
-  const wizAnnotation =
-    entity?.metadata.annotations?.[WIZ_PROJECT_ANNOTATION] ?? '';
-
   const fetchIssues = async () => {
-    const response = await api.fetchIssuesForProject(wizAnnotation);
+    const response = await api.fetchIssuesForEntity(
+      getWizEntityAnnotations(entity),
+    );
     return response;
   };
 

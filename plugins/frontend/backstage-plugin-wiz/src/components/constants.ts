@@ -14,3 +14,13 @@
  * limitations under the License.
  */
 export const WIZ_PROJECT_ANNOTATION = 'wiz.io/project-id';
+export const WIZ_ASSET_ANNOTATION = 'wiz.io/asset-id';
+export const WIZ_EXTERNAL_ASSET_ANNOTATION = 'wiz.io/external-asset-id';
+export const WIZ_REPOSITORY_ANNOTATION = 'wiz.io/repository-external-id';
+
+export const WIZ_ANNOTATIONS = [
+  WIZ_PROJECT_ANNOTATION,
+  WIZ_ASSET_ANNOTATION,
+  WIZ_EXTERNAL_ASSET_ANNOTATION,
+  WIZ_REPOSITORY_ANNOTATION,
+];

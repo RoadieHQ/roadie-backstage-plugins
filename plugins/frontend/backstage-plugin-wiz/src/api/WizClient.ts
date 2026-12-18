@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { WizAPI } from './WizAPI';
+import { WizAPI, WizEntityAnnotations } from './WizAPI';
 import { DiscoveryApi, FetchApi } from '@backstage/core-plugin-api';
 
 export type Options = {
@@ -31,12 +31,32 @@ export class WizClient implements WizAPI {
   }
 
   async fetchIssuesForProject(projectId: string): Promise<any> {
+    return this.fetchIssues(`/wiz-issues/${encodeURIComponent(projectId)}`);
+  }
+
+  async fetchIssuesForEntity(annotations: WizEntityAnnotations): Promise<any> {
+    const { projectId, assetId, externalAssetId, repositoryExternalId } =
+      annotations;
+    // Only a project id: keep using the original route, which also works
+    // against older versions of the Wiz backend plugin.
+    if (projectId && !assetId && !externalAssetId && !repositoryExternalId) {
+      return this.fetchIssuesForProject(projectId);
+    }
+
+    const query = new URLSearchParams();
+    Object.entries(annotations).forEach(([key, value]) => {
+      if (value) {
+        query.set(key, value);
+      }
+    });
+    return this.fetchIssues(`/wiz-issues?${query.toString()}`);
+  }
+
+  private async fetchIssues(path: string): Promise<any> {
     const baseUrl = await this.discoveryApi.getBaseUrl('wiz');
 
     try {
-      const response = await this.fetchApi.fetch(
-        `${baseUrl}/wiz-issues/${projectId}`,
-      );
+      const response = await this.fetchApi.fetch(`${baseUrl}${path}`);
 
       if (!response.ok) {
         const errorData = await response.json();

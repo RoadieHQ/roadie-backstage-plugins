@@ -96,17 +96,29 @@ In the `packages/app/src/components/catalog/EntityPage.tsx` under `serviceEntity
 </EntityLayout.Route>
 ```
 
-This will add a new tab with all the issues for the project id you have specified in annotations.
+This will add a new tab with the Wiz issues for the entity, based on the annotations below.
 
 ## How to use add correct annotations
 
-1. Add annotation to the yaml config file of a component:
+Add one of these annotations to the yaml config file of a component:
 
 ```yaml
 metadata:
   annotations:
     wiz.io/project-id: <your-project-id>
+    wiz.io/asset-id: <your-wiz-asset-id>
+    wiz.io/external-asset-id: <your-cloud-resource-provider-id>
+    wiz.io/repository-external-id: <your-org/your-repo>
 ```
+
+| Annotation                      | Shows issues for                                                                  |
+| ------------------------------- | --------------------------------------------------------------------------------- |
+| `wiz.io/project-id`             | Every issue in the Wiz project                                                    |
+| `wiz.io/asset-id`               | The Wiz entity with that id                                                       |
+| `wiz.io/external-asset-id`      | The cloud resource with that provider id, for example an AWS ARN                  |
+| `wiz.io/repository-external-id` | The version control repository with that exact name, for example `my-org/my-repo` |
+
+If an entity has several of these, the most specific one is used: `asset-id`, then `external-asset-id`, then `repository-external-id`, then `project-id`.
 
 ## New Frontend System
 

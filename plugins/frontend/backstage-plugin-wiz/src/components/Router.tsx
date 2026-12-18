@@ -14,23 +14,21 @@
  * limitations under the License.
  */
 
-import { Entity } from '@backstage/catalog-model';
 import {
   MissingAnnotationEmptyState,
   useEntity,
 } from '@backstage/plugin-catalog-react';
 import { Route, Routes } from 'react-router-dom';
 import { Issues } from './Issues';
-import { WIZ_PROJECT_ANNOTATION } from './constants';
+import { isWizAvailable } from './annotations';
+import { WIZ_ANNOTATIONS } from './constants';
 
-export const isWizAvailable = (entity: Entity) => {
-  return Boolean(entity?.metadata.annotations?.[WIZ_PROJECT_ANNOTATION]);
-};
+export { isWizAvailable };
 
 export const Router = () => {
   const { entity } = useEntity();
   return !isWizAvailable(entity) ? (
-    <MissingAnnotationEmptyState annotation={WIZ_PROJECT_ANNOTATION} />
+    <MissingAnnotationEmptyState annotation={WIZ_ANNOTATIONS} />
   ) : (
     <Routes>
       <Route path="/" element={<Issues />} />

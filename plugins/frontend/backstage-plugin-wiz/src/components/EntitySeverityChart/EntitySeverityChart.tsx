@@ -14,23 +14,19 @@
  * limitations under the License.
  */
 
-import { Entity } from '@backstage/catalog-model';
 import {
   MissingAnnotationEmptyState,
   useEntity,
 } from '@backstage/plugin-catalog-react';
 import { SeverityChart } from './SeverityChart';
 import { IssuesProvider } from '../IssuesContext';
+import { isWizAvailable } from '../annotations';
+import { WIZ_ANNOTATIONS } from '../constants';
 
-export const WIZ_PROJECT_ANNOTATION = 'wiz.io/project-id';
-
-export const isWizAvailable = (entity: Entity) => {
-  return Boolean(entity?.metadata.annotations?.[WIZ_PROJECT_ANNOTATION]);
-};
 export const EntitySeverityChart = () => {
   const { entity } = useEntity();
   return !isWizAvailable(entity) ? (
-    <MissingAnnotationEmptyState annotation={WIZ_PROJECT_ANNOTATION} />
+    <MissingAnnotationEmptyState annotation={WIZ_ANNOTATIONS} />
   ) : (
     <IssuesProvider>
       <SeverityChart />
