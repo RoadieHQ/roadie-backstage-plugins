@@ -14,12 +14,13 @@
  * limitations under the License.
  */
 import { createTemplateAction } from '@backstage/plugin-scaffolder-node';
+import { JsonValue } from '@backstage/types';
 import jsonata from 'jsonata';
 
 // JSONata returns "sequences": arrays tagged with hidden own properties such as
 // `sequence` and `keepSingleton`. The scaffolder template context rejects arrays
 // with custom properties, so copy the result into plain arrays and objects.
-function toPlainValue(value: unknown): unknown {
+function toPlainValue(value: unknown): JsonValue {
   if (Array.isArray(value)) {
     return value.map(toPlainValue);
   }
@@ -32,7 +33,7 @@ function toPlainValue(value: unknown): unknown {
       Object.entries(value).map(([key, item]) => [key, toPlainValue(item)]),
     );
   }
-  return value;
+  return value as JsonValue;
 }
 
 export function createJSONataAction() {
@@ -48,7 +49,8 @@ export function createJSONataAction() {
           z.string().describe('JSONata expression to perform on the input'),
       },
       output: {
-        result: z => z.unknown().describe('Output result from JSONata'),
+        result: z =>
+          z.custom<JsonValue>().describe('Output result from JSONata'),
       },
     },
 
