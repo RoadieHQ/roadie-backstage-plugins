@@ -17,6 +17,13 @@ import { PassThrough } from 'stream';
 import { createJSONataAction } from './jsonata';
 import { mockServices } from '@backstage/backend-test-utils';
 import { createTemplateRenderer } from 'nunjitsu';
+import { TemplateAction } from '@backstage/plugin-scaffolder-node';
+
+type JsonataActionOutput = ReturnType<
+  typeof createJSONataAction
+> extends TemplateAction<any, infer TOutput, any>
+  ? TOutput
+  : never;
 
 describe('roadiehq:utils:jsonata', () => {
   const mockContext = {
@@ -86,5 +93,12 @@ describe('roadiehq:utils:jsonata', () => {
         runStep('$append($map(items, function($i) { $uppercase($i) }), [])'),
       ).resolves.toEqual(['A', 'B']);
     });
+  });
+
+  it('declares an output type that TemplateAction accepts', () => {
+    // Published type declarations spell out the output type, and TemplateAction
+    // requires it to be a JsonObject. `yarn tsc` fails here if it isn't.
+    const typedAction: TemplateAction<any, JsonataActionOutput> = action;
+    expect(typedAction.id).toBe('roadiehq:utils:jsonata');
   });
 });
