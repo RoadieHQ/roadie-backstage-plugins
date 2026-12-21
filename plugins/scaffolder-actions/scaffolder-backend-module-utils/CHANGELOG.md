@@ -1,5 +1,11 @@
 # @roadiehq/scaffolder-backend-module-utils
 
+## 4.3.2
+
+### Patch Changes
+
+- d7b6f46: Type the `roadiehq:utils:jsonata` action output as `JsonValue` instead of `unknown`, so apps that type-check their dependencies (`skipLibCheck: false`) no longer fail with TS2344 (#2347).
+
 ## 4.3.1
 
 ### Patch Changes
